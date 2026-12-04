@@ -1,0 +1,114 @@
+<section th:fragment="listado" class="container">
+    <div class="row g-4">
+        <div class="col-lg-9">
+            <div class="card">
+                <div class="card-header"><h4 class="mb-0">[[#{pedido.titulo}]]</h4></div>
+                <div class="card-body">
+                    <div th:if="${pedidos != null and !pedidos.empty}" class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead>
+                                <tr>
+                                    <th>[[#{pedido.numero}]]</th>
+                                    <th>[[#{pedido.fecha}]]</th>
+                                    <th class="text-center">[[#{pedido.unidades}]]</th>
+                                    <th class="text-end">[[#{pedido.total}]]</th>
+                                    <th>[[#{pedido.estado}]]</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="p : ${pedidos}">
+                                    <td class="fw-bold">#[[${p.idPedido}]]</td>
+                                    <td>[[${#temporals.format(p.fecha, 'dd/MM/yyyy hh:mm a')}]]</td>
+                                    <td class="text-center">[[${p.unidades}]]</td>
+                                    <td class="text-end text-nowrap">[[${#numbers.formatCurrency(p.total)}]]</td>
+                                    <td><span class="badge"
+                                              th:classappend="${p.estado.name() == 'Anulado'} ? 'bg-secondary' : (${p.estado.name() == 'Pagado'} ? 'bg-menta' : 'bg-caramelo')"
+                                              th:text="${p.estado.valorBD}"></span></td>
+                                    <td class="text-end">
+                                        <a th:href="@{/pedidos/ver/}+${p.idPedido}" class="btn btn-outline-rosa btn-sm">
+                                            <i class="fa-solid fa-eye"></i> [[#{pedido.ver}]]</a>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="text-center p-5" th:if="${pedidos == null or pedidos.empty}">
+                        <i class="fa-solid fa-receipt fa-3x text-rosa mb-3"></i>
+                        <p>[[#{pedido.vacio}]]</p>
+                        <a th:href="@{/postres/catalogo}" class="btn btn-rosa"><i class="fa-solid fa-store"></i> [[#{plantilla.catalogo}]]</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3">
+            <div class="card tarjeta-total bg-rosa text-center">
+                <div class="card-body"><h3>[[#{pedido.totalPedidos}]]</h3>
+                    <h4 class="fs-1"><i class="fas fa-receipt"></i> [[${totalPedidos}]]</h4>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section th:fragment="detalle" class="container">
+    <div class="card mx-auto" style="max-width: 900px;">
+        <div class="card-header bg-cacao py-3">
+            <h3 class="mb-0 text-white">
+                <i class="fa-solid fa-receipt"></i> [[#{pedido.numero}]] #[[${pedido.idPedido}]]
+                <span th:if="${nuevo}" class="badge bg-rosa ms-2 fs-6">[[#{pedido.confirmado}]]</span>
+            </h3>
+        </div>
+        <div class="card-body p-4">
+            <div class="row mb-4 border-bottom pb-3">
+                <div class="col-md-6">
+                    <p class="mb-1"><strong>[[#{pedido.fecha}]]:</strong> [[${#temporals.format(pedido.fecha, 'dd/MM/yyyy hh:mm a')}]]</p>
+                    <p class="mb-1"><strong>[[#{pedido.estado}]]:</strong> [[${pedido.estado.valorBD}]]</p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <p class="mb-1"><strong>[[#{pedido.cliente}]]:</strong> [[${pedido.usuario.nombre} + ' ' + ${pedido.usuario.apellidos}]]</p>
+                    <p class="mb-1"><strong>[[#{usuario.correo}]]:</strong> [[${pedido.usuario.correo}]]</p>
+                </div>
+            </div>
+
+            <h5>[[#{pedido.postres}]]</h5>
+            <div class="table-responsive mb-3">
+                <table class="table align-middle">
+                    <thead>
+                        <tr>
+                            <th>[[#{postre.nombre}]]</th>
+                            <th class="text-center">[[#{carrito.cantidad}]]</th>
+                            <th class="text-end">[[#{pedido.precioHistorico}]]</th>
+                            <th class="text-end">[[#{carrito.subtotal}]]</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="d : ${pedido.detalles}">
+                            <td>[[${d.postre.nombre}]]</td>
+                            <td class="text-center">[[${d.cantidad}]]</td>
+                            <td class="text-end text-nowrap">[[${#numbers.formatCurrency(d.precioHistorico)}]]</td>
+                            <td class="text-end text-nowrap">[[${#numbers.formatCurrency(d.subtotal)}]]</td>
+                        </tr>
+                    </tbody>
+                    <tfoot>
+                        <tr><td colspan="3" class="text-end">[[#{carrito.subtotal}]]</td>
+                            <td class="text-end text-nowrap">[[${#numbers.formatCurrency(pedido.subtotal)}]]</td></tr>
+                        <tr><td colspan="3" class="text-end">[[#{carrito.impuesto}]]</td>
+                            <td class="text-end text-nowrap">[[${#numbers.formatCurrency(pedido.impuesto)}]]</td></tr>
+                        <tr><td colspan="3" class="text-end">[[#{carrito.envio}]]</td>
+                            <td class="text-end text-nowrap">[[${#numbers.formatCurrency(pedido.envio)}]]</td></tr>
+                        <tr class="fs-5 fw-bold"><td colspan="3" class="text-end">[[#{carrito.total}]]</td>
+                            <td class="text-end text-nowrap text-rosa">[[${#numbers.formatCurrency(pedido.total)}]]</td></tr>
+                    </tfoot>
+                </table>
+            </div>
+
+            <div class="text-center d-print-none">
+                <a th:href="@{/pedidos/mis-pedidos}" class="btn btn-outline-secondary">
+                    <i class='fas fa-arrow-left'></i> [[#{pedido.titulo}]]</a>
+                <button onclick="window.print()" class="btn btn-rosa">
+                    <i class='fas fa-print'></i> [[#{accion.imprimir}]]</button>
+            </div>
+        </div>
+    </div>
+</section>

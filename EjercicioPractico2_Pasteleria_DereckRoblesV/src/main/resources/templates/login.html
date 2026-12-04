@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+    <head th:replace="~{general/fragmentos :: head}"/>
+    <body>
+        <header th:replace="~{general/fragmentos :: header}"/>
+        <main class="container">
+            <div class="row my-5">
+                <div class="col-md-6 col-lg-4 offset-md-3 offset-lg-4">
+                    <div class="card">
+                        <div class="card-header bg-cacao text-center py-3">
+                            <h2 class="text-white mb-0"><i class="fa-solid fa-cookie-bite"></i> [[#{login.login}]]</h2>
+                        </div>
+                        <div class="card-body p-4">
+                            <div th:if="${param.error != null}" class="alert alert-danger text-center" role="alert">
+                                [[#{error.login}]]
+                            </div>
+                            <div th:if="${param.logout != null}" class="alert alert-success text-center" role="alert">
+                                [[#{login.logout}]]
+                            </div>
+                            <form method="POST" th:action="@{/login}">
+                                <div class="input-group mb-3">
+                                    <span class="input-group-text"><i class="fas fa-user"></i></span>
+                                    <input class="form-control" id="username" type="text" name="username" th:placeholder="#{login.username}" required autofocus/>
+                                </div>
+                                <div class="input-group mb-4">
+                                    <span class="input-group-text"><i class="fas fa-key"></i></span>
+                                    <input class="form-control" id="password" type="password" name="password" th:placeholder="#{login.password}" required/>
+                                </div>
+                                <div class="d-grid">
+                                    <button class="btn btn-rosa" type="submit"><i class="fas fa-sign-in-alt"></i> [[#{login.login}]]</button>
+                                </div>
+                            </form>
+                            <hr/>
+                            <p class="text-center mb-0">[[#{login.sinCuenta}]]
+                                <a th:href="@{/registro/nuevo}" class="fw-bold">[[#{accion.registrar}]]</a></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+        <footer th:replace="~{general/fragmentos :: footer}"/>
+    </body>
+</html>

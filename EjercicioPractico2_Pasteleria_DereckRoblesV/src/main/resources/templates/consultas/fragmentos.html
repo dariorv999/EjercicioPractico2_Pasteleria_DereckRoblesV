@@ -1,0 +1,134 @@
+<div th:fragment="tablaPostres(lista)">
+    <div th:if="${lista != null and !lista.empty}" class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead><tr>
+                    <th>#</th>
+                    <th>[[#{postre.nombre}]]</th>
+                    <th>[[#{postre.categoria}]]</th>
+                    <th class="text-end">[[#{postre.precio}]]</th>
+                    <th class="text-center">[[#{postre.existencias}]]</th>
+                </tr></thead>
+            <tbody>
+                <tr th:each="p : ${lista}">
+                    <td>[[${p.idPostre}]]</td>
+                    <td class="fw-bold">[[${p.nombre}]]</td>
+                    <td>[[${p.categoria.nombre}]]</td>
+                    <td class="text-end text-nowrap">[[${#numbers.formatCurrency(p.precio)}]]</td>
+                    <td class="text-center">[[${p.existencias}]]</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <div th:if="${lista != null and lista.empty}" class="text-center text-muted p-3">[[#{lista.vacia}]]</div>
+    <div th:if="${lista == null}" class="text-center text-muted p-3">
+        <i class="fa-solid fa-arrow-left"></i> [[#{accion.consultar}]]...</div>
+</div>
+
+<section th:fragment="derivada" id="derivada" class="row g-4 mb-4">
+    <div class="col-lg-4">
+        <form method="post" th:action="@{/consultas/postres/derivada}" class="card h-100 was-validated">
+            <div class="card-header bg-rosa"><h5 class="mb-0 text-white"><i class="fa-solid fa-1"></i> [[#{consultas.derivada}]]</h5></div>
+            <div class="card-body">
+                <p class="small text-muted">[[#{consultas.derivada.texto}]]</p>
+                <label class="form-label">[[#{postre.categoria}]]</label>
+                <select name="idCategoria" class="form-select" required>
+                    <option value="" disabled th:selected="${idCategoria == null}">-- Seleccione --</option>
+                    <option th:each="c : ${categorias}" th:value="${c.idCategoria}"
+                            th:selected="${idCategoria != null and idCategoria == c.idCategoria}">[[${c.nombre}]]</option>
+                </select>
+            </div>
+            <div class="card-footer bg-white text-end">
+                <button type="submit" class="btn btn-rosa"><i class="fa-solid fa-magnifying-glass"></i> [[#{accion.consultar}]]</button>
+            </div>
+        </form>
+    </div>
+    <div class="col-lg-8">
+        <div class="card h-100">
+            <div class="card-header"><h5 class="mb-0">[[#{consultas.resultados}]]</h5></div>
+            <div class="card-body"><div th:replace="~{consultas/fragmentos :: tablaPostres(${resultadoDerivada})}"></div></div>
+        </div>
+    </div>
+</section>
+
+<section th:fragment="jpql" id="jpql" class="row g-4 mb-4">
+    <div class="col-lg-4">
+        <form method="post" th:action="@{/consultas/postres/jpql}" class="card h-100 was-validated">
+            <div class="card-header bg-caramelo"><h5 class="mb-0 text-white"><i class="fa-solid fa-2"></i> [[#{consultas.jpql}]]</h5></div>
+            <div class="card-body">
+                <p class="small text-muted">[[#{consultas.jpql.texto}]]</p>
+                <div class="mb-3">
+                    <label class="form-label">[[#{consultas.precio.minimo}]]</label>
+                    <input type="number" name="precioMin" th:value="${precioMin}" class="form-control" min="0" step="0.01" required/>
+                </div>
+                <div>
+                    <label class="form-label">[[#{consultas.precio.maximo}]]</label>
+                    <input type="number" name="precioMax" th:value="${precioMax}" class="form-control" min="0" step="0.01" required/>
+                </div>
+            </div>
+            <div class="card-footer bg-white text-end">
+                <button type="submit" class="btn btn-caramelo"><i class="fa-solid fa-magnifying-glass"></i> [[#{accion.consultar}]]</button>
+            </div>
+        </form>
+    </div>
+    <div class="col-lg-8">
+        <div class="card h-100">
+            <div class="card-header"><h5 class="mb-0">[[#{consultas.resultados}]]</h5></div>
+            <div class="card-body"><div th:replace="~{consultas/fragmentos :: tablaPostres(${resultadoJPQL})}"></div></div>
+        </div>
+    </div>
+</section>
+
+<section th:fragment="reporte" id="reporte" class="row g-4 mb-4" sec:authorize="hasRole('ADMIN')">
+    <div class="col-lg-4">
+        <form method="post" th:action="@{/consultas/reporte}" class="card h-100">
+            <div class="card-header bg-cacao"><h5 class="mb-0 text-white"><i class="fa-solid fa-3"></i> [[#{consultas.sql}]]</h5></div>
+            <div class="card-body">
+                <p class="small text-muted">[[#{consultas.sql.texto}]]</p>
+                <div class="mb-3">
+                    <label class="form-label">[[#{consultas.fecha.inicio}]]</label>
+                    <input type="date" name="fechaInicio" th:value="${fechaInicio}" class="form-control"/>
+                </div>
+                <div>
+                    <label class="form-label">[[#{consultas.fecha.fin}]]</label>
+                    <input type="date" name="fechaFin" th:value="${fechaFin}" class="form-control"/>
+                </div>
+            </div>
+            <div class="card-footer bg-white text-end">
+                <button type="submit" class="btn btn-cacao"><i class="fa-solid fa-chart-column"></i> [[#{accion.consultar}]]</button>
+            </div>
+        </form>
+    </div>
+    <div class="col-lg-8">
+        <div class="card h-100">
+            <div class="card-header"><h5 class="mb-0">[[#{plantilla.reporte}]]</h5></div>
+            <div class="card-body">
+                <div th:if="${resultadoReporte != null and !resultadoReporte.empty}" class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead><tr>
+                                <th>[[#{postre.nombre}]]</th>
+                                <th class="text-center">[[#{consultas.unidades}]]</th>
+                                <th class="text-end">[[#{consultas.monto}]]</th>
+                            </tr></thead>
+                        <tbody>
+                            <tr th:each="r : ${resultadoReporte}">
+                                <td class="fw-bold">[[${r.nombre}]]</td>
+                                <td class="text-center">[[${r.unidades}]]</td>
+                                <td class="text-end text-nowrap">[[${#numbers.formatCurrency(r.monto)}]]</td>
+                            </tr>
+                        </tbody>
+                        <tfoot>
+                            <tr class="fw-bold">
+                                <td>[[#{consultas.totales}]]</td>
+                                <td class="text-center">[[${totalUnidades}]]</td>
+                                <td class="text-end text-nowrap text-rosa">[[${#numbers.formatCurrency(totalMonto)}]]</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+                <div th:if="${resultadoReporte != null and resultadoReporte.empty}" class="text-center text-muted p-3">[[#{lista.vacia}]]</div>
+                <div th:if="${resultadoReporte == null}" class="text-center text-muted p-3">
+                    <i class="fa-solid fa-arrow-left"></i> [[#{accion.consultar}]]...</div>
+            </div>
+        </div>
+    </div>
+</section>

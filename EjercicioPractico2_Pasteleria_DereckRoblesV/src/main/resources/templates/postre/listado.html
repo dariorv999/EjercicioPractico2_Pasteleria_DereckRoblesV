@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+    <head th:replace="~{general/fragmentos :: head}"/>
+    <body>
+        <header th:replace="~{general/fragmentos :: header}"/>
+        <main>
+            <section th:replace="~{general/fragmentos :: bandaTitulo('fa-cookie-bite', #{plantilla.postres}, null)}"/>
+            <section th:replace="~{postre/fragmentos :: agregar}"/>
+            <section th:replace="~{postre/fragmentos :: listado}"/>
+            <section th:replace="~{general/fragmentos :: confirmarEliminar('/postres/eliminar', 'idPostre')}"/>
+        </main>
+        <section th:replace="~{general/fragmentos :: mostrarToast}"/>
+        <footer th:replace="~{general/fragmentos :: footer}"/>
+    </body>
+</html>

@@ -1,0 +1,129 @@
+<section th:fragment="agregar">
+    <div class="container mb-3">
+        <button type="button" class="btn btn-rosa" sec:authorize="hasRole('ADMIN')"
+                data-bs-toggle="modal" data-bs-target="#agregarCategoriaModal">
+            <i class="fa-solid fa-plus"></i> [[#{categoria.agregar}]]</button>
+    </div>
+    <div class="modal fade" id="agregarCategoriaModal" tabindex="-1"
+         aria-labelledby="agregarCategoriaLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-cacao">
+                    <h1 class="modal-title fs-5 text-white" id="agregarCategoriaLabel">
+                        <i class="fa-solid fa-layer-group"></i> [[#{categoria.agregar}]]</h1>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form th:action="@{/categorias/guardar}" class="was-validated" method="post">
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label class="form-label">[[#{categoria.nombre}]]</label>
+                            <input type="text" name="nombre" class="form-control" maxlength="40" required/>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">[[#{categoria.descripcion}]]</label>
+                            <textarea name="descripcion" class="form-control" maxlength="150" rows="2"></textarea>
+                        </div>
+                        <div class="form-check form-switch">
+                            <input type="checkbox" name="activo" id="activoNueva" class="form-check-input" checked/>
+                            <label class="form-check-label" for="activoNueva">[[#{categoria.activo}]]</label>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+                            <i class="fa-solid fa-xmark"></i> [[#{accion.cerrar}]]</button>
+                        <button type="submit" class="btn btn-rosa">
+                            <i class="fa-solid fa-floppy-disk"></i> [[#{accion.guardar}]]</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section th:fragment="listado" class="container">
+    <div class="row g-4">
+        <div class="col-lg-9">
+            <div class="card">
+                <div class="card-header"><h4 class="mb-0">[[#{categoria.listado}]]</h4></div>
+                <div class="card-body">
+                    <div th:if="${categorias != null and !categorias.empty}" class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead><tr><th>#</th>
+                                    <th>[[#{categoria.nombre}]]</th>
+                                    <th>[[#{categoria.descripcion}]]</th>
+                                    <th class="text-center">[[#{categoria.postres}]]</th>
+                                    <th>[[#{categoria.activo}]]</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="c : ${categorias}">
+                                    <td>[[${c.idCategoria}]]</td>
+                                    <td class="fw-bold">[[${c.nombre}]]</td>
+                                    <td>[[${c.descripcion}]]</td>
+                                    <td class="text-center">[[${#lists.size(c.postres)}]]</td>
+                                    <td><span class="badge" th:classappend="${c.activo} ? 'bg-menta' : 'bg-secondary'"
+                                              th:text="${c.activo} ? #{texto.activo} : #{texto.inactivo}"></span></td>
+                                    <td class="text-end text-nowrap" sec:authorize="hasRole('ADMIN')">
+                                        <a th:href="@{/categorias/modificar/}+${c.idCategoria}" class="btn btn-caramelo btn-sm">
+                                            <i class="fas fa-pencil-alt"></i> [[#{accion.actualizar}]]
+                                        </a>
+                                        <button type="button" class="btn btn-outline-danger btn-sm"
+                                                data-bs-toggle="modal" data-bs-target="#confirmModal"
+                                                th:data-bs-id="${c.idCategoria}"
+                                                th:data-bs-descripcion="${c.nombre}">
+                                            <i class="fa-solid fa-trash"></i> [[#{accion.eliminar}]]
+                                        </button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="text-center p-2" th:if="${categorias == null or categorias.empty}">
+                        <span>[[#{lista.vacia}]]</span></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3">
+            <div class="card tarjeta-total bg-rosa text-center">
+                <div class="card-body"><h3>[[#{categoria.total}]]</h3>
+                    <h4 class="fs-1"><i class="fas fa-layer-group"></i> [[${totalCategorias}]]</h4>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section th:fragment="editar" class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <form method="POST" th:action="@{/categorias/guardar}"
+                  th:object="${categoria}" class="was-validated">
+                <input type="hidden" th:field="*{idCategoria}"/>
+                <div class="card">
+                    <div class="card-header"><h4 class="mb-0">[[#{accion.actualizar}]]</h4></div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label class="form-label" for="nombre">[[#{categoria.nombre}]]</label>
+                            <input type="text" class="form-control" th:field="*{nombre}" maxlength="40" required/>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="descripcion">[[#{categoria.descripcion}]]</label>
+                            <textarea class="form-control" th:field="*{descripcion}" maxlength="150" rows="2"></textarea>
+                        </div>
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" th:field="*{activo}"/>
+                            <label class="form-check-label" for="activo1">[[#{categoria.activo}]]</label>
+                        </div>
+                    </div>
+                    <div class="card-footer bg-white d-flex justify-content-between">
+                        <a th:href="@{/categorias/listado}" class="btn btn-outline-secondary">
+                            <i class="fas fa-arrow-left"></i> [[#{accion.regresar}]]</a>
+                        <button type="submit" class="btn btn-rosa">
+                            <i class="fas fa-check"></i> [[#{accion.guardar}]]</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
